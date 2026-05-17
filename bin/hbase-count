@@ -1,0 +1,2 @@
+# hbase-count.sh
+echo "count '$1'" | docker exec -i hbase /opt/hbase/bin/hbase shell -n

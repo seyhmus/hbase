@@ -1,0 +1,21 @@
+#!/bin/bash
+# Usage: ./hbase-drop.sh <table_name>
+
+TABLE=$1
+
+if [ -z "$TABLE" ]; then
+    echo "Usage: $0 <table_name>"
+    exit 1
+fi
+
+echo "Warning: About to drop table '$TABLE'. This action is permanent."
+read -p "Are you sure? (y/n): " CONFIRM
+
+if [ "$CONFIRM" == "y" ]; then
+    echo "Disabling and dropping '$TABLE'..."
+    # We combine commands into a single string to avoid multiple container restarts
+    echo "disable '$TABLE'; drop '$TABLE'" | docker exec -i hbase /opt/hbase/bin/hbase shell -n
+    echo "Table '$TABLE' deleted."
+else
+    echo "Operation cancelled."
+fi

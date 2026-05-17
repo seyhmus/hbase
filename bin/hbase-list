@@ -1,0 +1,5 @@
+#!/bin/bash
+# Usage: ./hbase-list.sh
+
+echo "Listing all HBase tables..."
+echo "list" | docker exec -i hbase /opt/hbase/bin/hbase shell -n

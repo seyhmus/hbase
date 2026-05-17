@@ -1,0 +1,9 @@
+#!/bin/bash
+echo "--- HDFS Report ---"
+docker exec -i namenode /opt/hadoop/bin/hdfs dfsadmin -report | grep -E "Name:|State:|Live nodes|Capacity"
+
+echo -e "\n--- HBase Status ---"
+echo "status" | docker exec -i hbase /opt/hbase/bin/hbase shell -n | grep "active master"
+
+echo -e "\n--- Docker Container Status ---"
+docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"

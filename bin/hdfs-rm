@@ -1,0 +1,19 @@
+#!/bin/bash
+# Usage: ./hdfs-rm.sh /path/to/file [skipTrash]
+
+TARGET_PATH=$1
+SKIP_TRASH=$2
+
+if [ -z "$TARGET_PATH" ]; then
+    echo "Usage: $0 <hdfs_path> [skipTrash]"
+    echo "Example: ./hdfs-rm.sh /user/data/old_logs skipTrash"
+    exit 1
+fi
+
+if [ "$SKIP_TRASH" == "skipTrash" ]; then
+    echo "Permanently deleting: $TARGET_PATH"
+    docker exec -i namenode /opt/hadoop/bin/hdfs dfs -rm -r -skipTrash "$TARGET_PATH"
+else
+    echo "Moving to Trash: $TARGET_PATH"
+    docker exec -i namenode /opt/hadoop/bin/hdfs dfs -rm -r "$TARGET_PATH"
+fi

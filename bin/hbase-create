@@ -1,0 +1,17 @@
+#!/bin/bash
+# Usage: ./hbase-create.sh my_table cf1 cf2
+TABLE_NAME=$1
+shift # Remove the first argument (table name) to loop through families
+FAMILIES=$@
+
+if [ -z "$TABLE_NAME" ] || [ -z "$FAMILIES" ]; then
+    echo "Usage: $0 <table_name> <cf1> [cf2] ..."
+    exit 1
+fi
+
+# Format families for HBase shell: 'cf1', 'cf2'
+FORMATTED_FAMILIES=$(echo $FAMILIES | sed "s/ /', '/g")
+COMMAND="create '$TABLE_NAME', '$FORMATTED_FAMILIES'"
+
+echo "Executing: $COMMAND"
+echo "$COMMAND" | docker exec -i hbase /opt/hbase/bin/hbase shell -n

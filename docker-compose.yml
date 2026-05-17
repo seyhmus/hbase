@@ -1,0 +1,82 @@
+services:
+  namenode:
+    build:
+      context: .
+      dockerfile: Dockerfile.hadoop
+    container_name: namenode
+    environment:
+      - ENSURE_NAMENODE_DIR=/app/data/hadoop/namenode/current
+      - HADOOP_CORE_CONF_fs_defaultFS=hdfs://0.0.0.0:9000
+    network_mode: host
+    volumes:
+      - ./data/hadoop/namenode:/hadoop/dfs/name
+      - ./data/hadoop/logs/namenode:/opt/hadoop/logs
+      - ./conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml
+      - ./conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml
+
+  datanode:
+    build:
+      context: .
+      dockerfile: Dockerfile.hadoop
+    container_name: datanode
+    network_mode: host
+    command: ["/opt/hadoop/bin/hdfs", "datanode"]
+    depends_on:
+      - namenode
+    volumes:
+      - ./data/hadoop/datanode:/hadoop/dfs/data
+      - ./data/hadoop/logs/datanode:/opt/hadoop/logs
+      - ./conf/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml
+      - ./conf/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml
+
+  zookeeper:
+    image: zookeeper:3.9.5
+    container_name: zookeeper
+    network_mode: host
+    environment:
+      ZOO_TICK_TIME: 2000
+      ZOO_CLIENT_PORT: 2181
+    volumes:
+      # Official image uses /data and /datalog internally, making it compatible with your volumes!
+      - ./data/zookeeper/data:/data
+      - ./data/zookeeper/logs:/datalog
+
+  zoonavigator:
+    image: elkozmon/zoonavigator:latest
+    container_name: zoonavigator
+    network_mode: host
+    environment:
+      - HTTP_PORT=8001
+      - CONNECTION_LOCAL_CONNSTRING=localhost:2181
+      - CONNECTION_LOCAL_NAME=Local ZooKeeper
+      - CONNECTION_LOCAL_CONN=localhost:2181
+    restart: unless-stopped
+
+  hbase:
+    build:
+      context: .
+      dockerfile: Dockerfile.hbase
+    container_name: hbase
+    network_mode: host
+    restart: on-failure
+    depends_on:
+      - zookeeper
+      - namenode
+    volumes:
+      - ./data/hbase/data:/data
+      - ./data/hbase/logs:/opt/hbase/logs
+      - ./conf/hbase-site.xml:/opt/hbase/conf/hbase-site.xml
+
+  hbase-rs:
+    build:
+      context: .
+      dockerfile: Dockerfile.hbase
+    container_name: hbase-rs
+    network_mode: host
+    command: ["/opt/hbase/bin/hbase", "regionserver", "start"]
+    depends_on:
+      - hbase
+    volumes:
+      - ./data/hbase-rs/logs:/opt/hbase/logs
+      - ./conf/hbase-site.xml:/opt/hbase/conf/hbase-site.xml
+

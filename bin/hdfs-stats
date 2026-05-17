@@ -1,0 +1,6 @@
+#!/bin/bash
+# Usage: ./hdfs-stats.sh /user/data
+TARGET_PATH=${1:-/}
+
+echo "Calculating disk usage for $TARGET_PATH..."
+docker exec -i namenode /opt/hadoop/bin/hdfs dfs -du -s -h "$TARGET_PATH"

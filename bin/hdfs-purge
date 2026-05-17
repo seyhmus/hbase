@@ -1,0 +1,3 @@
+#!/bin/bash
+# Usage: ./hdfs-purge-old.sh /path/to/dir
+docker exec -i namenode /opt/hadoop/bin/hdfs dfs -rm -f -r "$1"

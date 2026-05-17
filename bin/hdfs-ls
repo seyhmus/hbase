@@ -1,0 +1,5 @@
+#!/bin/bash
+# Usage: ./hdfs-ls.sh /user/data
+PATH_HDFS=${1:-/}
+
+docker exec -i namenode /opt/hadoop/bin/hdfs dfs -ls -h "$PATH_HDFS"

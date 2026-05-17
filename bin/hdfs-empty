@@ -1,0 +1,3 @@
+#!/bin/bash
+# Usage: ./hdfs-empty-trash.sh
+docker exec -i namenode /opt/hadoop/bin/hdfs dfs -expunge

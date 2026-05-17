@@ -1,0 +1,17 @@
+#!/bin/bash
+# Usage: ./hbase-query.sh <table_name> [row_key]
+TABLE=$1
+ROW=$2
+
+if [ -z "$TABLE" ]; then
+    echo "Usage: $0 <table_name> [row_key]"
+    exit 1
+fi
+
+if [ -z "$ROW" ]; then
+    echo "Scanning table: $TABLE..."
+    echo "scan '$TABLE', {LIMIT => 20}" | docker exec -i hbase /opt/hbase/bin/hbase shell -n
+else
+    echo "Getting row: $ROW from $TABLE..."
+    echo "get '$TABLE', '$ROW'" | docker exec -i hbase /opt/hbase/bin/hbase shell -n
+fi

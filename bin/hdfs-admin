@@ -1,0 +1,8 @@
+#!/bin/bash
+# Usage: ./hdfs-admin.sh safemode enter
+# Usage: ./hdfs-admin.sh setSpaceQuota 1G /user/data
+CMD=$1
+PARAM1=$2
+PARAM2=$3
+
+docker exec -i namenode /opt/hadoop/bin/hdfs dfsadmin -"$CMD" "$PARAM1" "$PARAM2"

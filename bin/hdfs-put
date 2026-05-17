@@ -1,0 +1,16 @@
+#!/bin/bash
+# Usage: ./hdfs-put.sh local_file.txt /hdfs/dest/path/
+LOCAL_FILE=$1
+HDFS_PATH=$2
+
+if [ -z "$LOCAL_FILE" ] || [ -z "$HDFS_PATH" ]; then
+    echo "Usage: $0 <local_file> <hdfs_path>"
+    exit 1
+fi
+
+# Copy from Host to Container, then Container to HDFS
+docker cp "$LOCAL_FILE" namenode:/tmp/transfer_file
+docker exec -i namenode /opt/hadoop/bin/hdfs dfs -put -f /tmp/transfer_file "$HDFS_PATH"
+docker exec -i namenode rm /tmp/transfer_file
+
+echo "Successfully uploaded $LOCAL_FILE to HDFS at $HDFS_PATH"

@@ -1,0 +1,21 @@
+#!/bin/bash
+# Usage: ./hbase-delete.sh <table_name> <row_key> [column_family:qualifier]
+
+TABLE=$1
+ROW=$2
+COLUMN=$3
+
+if [ -z "$TABLE" ] || [ -z "$ROW" ]; then
+    echo "Usage: $0 <table_name> <row_key> [column_family:qualifier]"
+    exit 1
+fi
+
+if [ -z "$COLUMN" ]; then
+    # Delete the entire row
+    echo "Deleting entire row '$ROW' from table '$TABLE'..."
+    echo "deleteall '$TABLE', '$ROW'" | docker exec -i hbase /opt/hbase/bin/hbase shell -n
+else
+    # Delete only a specific column/cell
+    echo "Deleting column '$COLUMN' from row '$ROW' in table '$TABLE'..."
+    echo "delete '$TABLE', '$ROW', '$COLUMN'" | docker exec -i hbase /opt/hbase/bin/hbase shell -n
+fi
